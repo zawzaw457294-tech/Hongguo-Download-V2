@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hongguo Downloader V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef2ff;font-family:system-ui,"Noto Sans Myanmar",sans-serif}
+main{max-width:850px;margin:24px auto;padding:16px}.card{background:#151d32;border:1px solid #293653;border-radius:18px;padding:20px;margin-bottom:16px}
+h1{margin:8px 0;font-size:26px}.muted{color:#aab6d0;line-height:1.65}.tag{display:inline-block;background:#263650;padding:5px 10px;border-radius:20px;font-size:12px}
+input{width:100%;padding:13px;border-radius:11px;border:1px solid #405071;background:#0c1427;color:white;font-size:15px;margin:8px 0}
+button{border:0;border-radius:11px;padding:13px 17px;background:#e33d53;color:white;font-weight:700;font-size:15px}
+.secondary{background:#344563}.episode{display:flex;gap:10px;align-items:center;border-top:1px solid #293653;padding:12px 0;flex-wrap:wrap}.episode a{color:#9bc5ff}.warn{color:#ffd28a}.cover{max-width:150px;border-radius:12px}
+</style></head><body><main>
+<div class="card"><span class="tag">V2 · SHARE INSPECTOR + EPISODE MANAGER</span><h1>Hongguo Downloader</h1>
+<p class="muted">Hongguo Share Link ကို စစ်ဆေးပြီး ခွင့်ပြုထားသော တိုက်ရိုက် MP4 URL များကို Episode အဖြစ် စီမံနိုင်သည်။</p>
+<input id="share" type="url" placeholder="https://novelquickapp.com/s/..."><button id="inspect">Drama Link စစ်ဆေးမယ်</button><div id="info" class="muted"></div></div>
+<div class="card"><h2>Episode Manager</h2><p class="muted">ကိုယ်ပိုင် သို့မဟုတ် Download ခွင့်ပြုထားသော direct HTTPS MP4 URL ကို ထည့်ပါ။</p>
+<input id="epname" placeholder="Episode အမည် (ဥပမာ Episode 1)"><input id="mp4" type="url" placeholder="Authorized direct MP4 URL">
+<button id="add">Episode ထည့်မယ်</button><div id="episodes" class="muted"></div></div>
+<div class="card"><p class="warn">Login၊ paywall၊ access token သို့မဟုတ် DRM ကို ကျော်ဖြတ်ခြင်း မပြုလုပ်ပါ။ Hongguo episode extraction ကို မအတည်ပြုရသေးပါ။</p></div>
+</main><script>
+const $=id=>document.getElementById(id);let eps=[];
+$("inspect").onclick=async()=>{ $("info").textContent="စစ်ဆေးနေသည်…";
+try{let r=await fetch("/api/inspect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:$("share").value.trim()})});let d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"စစ်ဆေးမှု မအောင်မြင်ပါ");
+$("info").replaceChildren();let h=document.createElement("h3");h.textContent=d.title;$("info").append(h);
+if(d.cover){let im=document.createElement("img");im.src=d.cover;im.className="cover";im.alt="Drama cover";$("info").append(im)}
+let p=document.createElement("p");p.textContent=d.description||d.note;$("info").append(p);
+}catch(e){$("info").textContent=e.message}};
+function render(){let b=$("episodes");b.replaceChildren();if(!eps.length){b.textContent="Episode မထည့်ရသေးပါ။";return}
+eps.forEach((e,i)=>{let row=document.createElement("div");row.className="episode";let n=document.createElement("strong");n.textContent=e.name;let a=document.createElement("a");a.href=e.url;a.textContent="MP4 ဖွင့် / Download";a.target="_blank";a.rel="noopener noreferrer";let x=document.createElement("button");x.className="secondary";x.textContent="ဖယ်မယ်";x.onclick=()=>{eps.splice(i,1);render()};row.append(n,a,x);b.append(row)})}
+$("add").onclick=()=>{let name=$("epname").value.trim()||`Episode ${eps.length+1}`,url=$("mp4").value.trim();try{let u=new URL(url);if(u.protocol!=="https:"||!u.pathname.toLowerCase().endsWith(".mp4"))throw Error()}catch{alert("https MP4 direct URL မှန်ကန်စွာ ထည့်ပါ။");return}eps.push({name,url});$("epname").value="";$("mp4").value="";render()};render();
+</script></body></html>
